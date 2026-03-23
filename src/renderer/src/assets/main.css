@@ -59,6 +59,17 @@ body {
   font-size: 0.86rem;
 }
 
+.version-chip {
+  margin-top: 8px;
+  display: inline-block;
+  font-size: 0.75rem;
+  color: #eaf3ff;
+  background: #2b4f96;
+  border: 1px solid #8fb2ff66;
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+
 .note-list {
   margin: 0;
   padding: 10px;

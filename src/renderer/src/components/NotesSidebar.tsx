@@ -16,6 +16,7 @@ function NotesSidebar({ notes, selectedId, onCreate, onSelect }: NotesSidebarPro
         <div>
           <h1>Inkboard Notes</h1>
           <p>{notes.length} local notes</p>
+          <p className="version-chip">v1.1.0: Quick Capture mode added</p>
         </div>
         <button type="button" onClick={onCreate}>
           New

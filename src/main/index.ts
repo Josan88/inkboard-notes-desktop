@@ -1,7 +1,50 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, dialog, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { autoUpdater } from 'electron-updater'
 import icon from '../../resources/icon.png?asset'
+
+function setupAutoUpdater(mainWindow: BrowserWindow): void {
+  autoUpdater.autoDownload = false
+
+  autoUpdater.on('update-available', async (info) => {
+    const response = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Update Available',
+      message: `Version ${info.version} is available.`,
+      detail: 'Download and install the update now?',
+      buttons: ['Download', 'Later'],
+      defaultId: 0,
+      cancelId: 1
+    })
+
+    if (response.response === 0) {
+      void autoUpdater.downloadUpdate()
+    }
+  })
+
+  autoUpdater.on('error', (error) => {
+    console.error('Auto-update error:', error)
+  })
+
+  autoUpdater.on('update-downloaded', async () => {
+    const response = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Update Ready',
+      message: 'The latest version has been downloaded.',
+      detail: 'Restart now to install the update?',
+      buttons: ['Restart Now', 'Later'],
+      defaultId: 0,
+      cancelId: 1
+    })
+
+    if (response.response === 0) {
+      setImmediate(() => autoUpdater.quitAndInstall())
+    }
+  })
+
+  void autoUpdater.checkForUpdates()
+}
 
 function createWindow(): void {
   // Create the browser window.
@@ -32,6 +75,10 @@ function createWindow(): void {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+
+  if (!is.dev) {
+    setupAutoUpdater(mainWindow)
   }
 }
 
